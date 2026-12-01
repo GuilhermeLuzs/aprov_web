@@ -39,7 +39,7 @@ const REQUEST_EXAMPLE = `{
   "company": { "id": "2", "name": "Sua empresa" }
 }`;
 
-const RESPONSE_EXAMPLE = '{ "code": "APROV-7KQ2M9" }';
+const RESPONSE_EXAMPLE = '{ "code": "APROV7KQ2M9AB" }';
 
 type Status = { Icon: typeof CircleCheck; text: string; className: string };
 

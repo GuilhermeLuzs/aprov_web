@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Modelo da APROV: gerar cupom na loja\n\nA cada resgate de um cupom \"gerado pela loja\", a APROV chama este fluxo. Ele cria um código novo, cadastra esse código como cupom na sua loja e devolve o código para a APROV, que mostra ao cliente no app.\n\n**1. Resgate na APROV:** em Authentication escolha Header Auth e crie a credencial com:\n- Name: `X-Aprov-Key`\n- Value: a chave que aparece no painel da APROV, em Cupons > Minha loja virtual\n\n**2. Gerar código:** cria um código como `APROV-7KQ2M9AB`. Não precisa mexer.\n\n**3. Criar cupom na loja:** troque o endereço e a chave pelos da sua loja (veja a nota ao lado).\n\n**4. Responder para a APROV:** devolve `{ \"code\": \"...\" }`. Não precisa mexer.\n\nDepois: ative o fluxo, copie a **Production URL** do nó 1, cole no painel da APROV e clique em **Testar conexão**.\n\nA APROV espera a resposta por até 8 segundos. Se o fluxo falhar ou demorar, o resgate não acontece e o cliente fica com as moedas.",
+        "content": "## Modelo da APROV: gerar cupom na loja\n\nA cada resgate de um cupom \"gerado pela loja\", a APROV chama este fluxo. Ele cria um código novo, cadastra esse código como cupom na sua loja e devolve o código para a APROV, que mostra ao cliente no app.\n\n**1. Resgate na APROV:** em Authentication escolha Header Auth e crie a credencial com:\n- Name: `X-Aprov-Key`\n- Value: a chave que aparece no painel da APROV, em Cupons > Minha loja virtual\n\n**2. Gerar código:** cria um código como `APROV7KQ2M9AB`, só com letras e números, que toda loja aceita. Não precisa mexer.\n\n**3. Criar cupom na loja:** troque o endereço e a chave pelos da sua loja (veja a nota ao lado).\n\n**4. Responder para a APROV:** devolve `{ \"code\": \"...\" }`. Não precisa mexer.\n\nDepois: ative o fluxo, copie a **Production URL** do nó 1, cole no painel da APROV e clique em **Testar conexão**.\n\nA APROV espera a resposta por até 8 segundos. Se o fluxo falhar ou demorar, o resgate não acontece e o cliente fica com as moedas.",
         "height": 620,
         "width": 460
       },
@@ -18,7 +18,7 @@
     },
     {
       "parameters": {
-        "content": "## Exemplos para o passo \"Criar cupom na loja\"\n\nO corpo do pedido já vai com: o código, o tipo e o valor do desconto, a validade, uso único e o título do cupom. Ajuste os nomes dos campos ao que a sua loja pede.\n\n**Nuvemshop**\n- URL: `https://api.nuvemshop.com.br/v1/SEU_STORE_ID/coupons`\n- Cabeçalho: `Authentication: bearer SEU_ACCESS_TOKEN`\n- Campos: `code`, `type` (percentage ou absolute), `value`, `end_date`, `max_uses`\n\n**WooCommerce**\n- URL: `https://sualoja.com/wp-json/wc/v3/coupons`\n- Autenticação: Basic Auth com a consumer key e a consumer secret\n- Campos: `code`, `discount_type` (percent ou fixed_cart), `amount`, `date_expires`, `usage_limit`\n\n**Shopify**\n- Crie um desconto pela Admin API (GraphQL `discountCodeBasicCreate`) com o código gerado no passo 2.\n\nA APROV não envia nome, e-mail nem CPF do cliente.",
+        "content": "## Exemplos para o passo \"Criar cupom na loja\"\n\nO corpo do pedido já vai no formato da Nuvemshop: `code`, `type` (percentage ou absolute), `value` (texto com duas casas, como \"10.00\"), `end_date` e `max_uses` (1, uso único). Em outra loja, ajuste os nomes dos campos ao que ela pede.\n\n**Nuvemshop**\n- URL: `https://api.nuvemshop.com.br/2025-03/SEU_STORE_ID/coupons`\n- Cabeçalho: `Authorization: Bearer SEU_ACCESS_TOKEN` (o `User-Agent` já vai no nó)\n- O `SEU_STORE_ID` é o `user_id` que volta junto com o token do app\n\n**WooCommerce**\n- URL: `https://sualoja.com/wp-json/wc/v3/coupons`\n- Autenticação: Basic Auth com a consumer key e a consumer secret\n- Campos: `code`, `discount_type` (percent ou fixed_cart), `amount`, `date_expires`, `usage_limit`\n\n**Shopify**\n- Crie um desconto pela Admin API (GraphQL `discountCodeBasicCreate`) com o código gerado no passo 2.\n\nA APROV não envia nome, e-mail nem CPF do cliente.",
         "height": 620,
         "width": 460,
         "color": 5
@@ -52,7 +52,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';\nconst bytes = new Uint8Array(8);\nif (globalThis.crypto && globalThis.crypto.getRandomValues) {\n  globalThis.crypto.getRandomValues(bytes);\n} else {\n  for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);\n}\nconst suffix = Array.from(bytes, (b) => alphabet[b % alphabet.length]).join('');\nconst request = $input.first().json.body;\nreturn [{ json: { code: `APROV-${suffix}`, request } }];"
+        "jsCode": "const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';\nconst bytes = new Uint8Array(8);\nif (globalThis.crypto && globalThis.crypto.getRandomValues) {\n  globalThis.crypto.getRandomValues(bytes);\n} else {\n  for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);\n}\nconst suffix = Array.from(bytes, (b) => alphabet[b % alphabet.length]).join('');\nconst request = $input.first().json.body;\nreturn [{ json: { code: `APROV${suffix}`, request } }];"
       },
       "id": "gerar",
       "name": "Gerar código",
@@ -66,19 +66,23 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://api.sua-loja.com/cupons",
+        "url": "https://api.nuvemshop.com.br/2025-03/SEU_STORE_ID/coupons",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
             {
               "name": "Authorization",
-              "value": "Bearer SUA_CHAVE_DA_LOJA"
+              "value": "Bearer SEU_ACCESS_TOKEN"
+            },
+            {
+              "name": "User-Agent",
+              "value": "APROV cupons (https://aprov-web.vercel.app)"
             }
           ]
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ code: $json.code, type: $json.request.coupon.discountType === 'percent' ? 'percentage' : 'absolute', value: String($json.request.coupon.discountValue), end_date: $json.request.coupon.validUntil, max_uses: 1, description: $json.request.coupon.title, reference: $json.request.redemptionId }) }}",
+        "jsonBody": "={{ JSON.stringify({ code: $json.code, type: $json.request.coupon.discountType === 'percent' ? 'percentage' : 'absolute', value: Number($json.request.coupon.discountValue).toFixed(2), end_date: $json.request.coupon.validUntil, max_uses: 1 }) }}",
         "options": {
           "timeout": 6000
         }
