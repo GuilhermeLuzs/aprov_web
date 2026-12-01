@@ -117,21 +117,27 @@ export type CoinRedemption = {
   coupon: string;
 };
 
-export type CouponSource = 'automatic' | 'manual';
+export type CouponSource = 'codes' | 'store';
 
-export type IntegrationSettings = {
-  companyId: string;
-  couponSource?: CouponSource;
-  apiKey: string;
+export type DiscountType = 'percent' | 'fixed';
+
+export type StoreIntegration = {
   webhookUrl: string;
+  key: string;
+  keyHeader: string;
+  verifiedAt?: string;
+  ready: boolean;
 };
 
 export type CouponCode = { id?: number; code: string; deliveredAt?: string };
 
 export type CouponOffer = {
   id: string;
-  companyId: string;
+  source: CouponSource;
   title: string;
+  discountType?: DiscountType;
+  discountValue?: number;
+  deliveredCount: number;
   coinCost: number;
   validUntil: string;
   codes: CouponCode[];

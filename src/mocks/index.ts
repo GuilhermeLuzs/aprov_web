@@ -9,8 +9,6 @@ export { accounts, testCompanyAccount, testMasterAccount } from './accounts';
 export { mockNow, mockToday } from './clock';
 export { coinSettings, defaultCoinSettings } from './coins';
 export { companies } from './companies';
-export { couponOffers } from './coupons';
-export { couponTemplate, integrationSettings } from './integrations';
 export { customers } from './platform';
 export { redemptions } from './redemptions';
 export { tagById, tags } from './tags';
