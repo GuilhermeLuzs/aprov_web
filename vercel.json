@@ -1,9 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://34-192-38-91.sslip.io/api/:path*" },
-    { "source": "/storage/:path*", "destination": "https://34-192-38-91.sslip.io/storage/:path*" },
-    { "source": "/sanctum/:path*", "destination": "https://34-192-38-91.sslip.io/sanctum/:path*" },
+    { "source": "/api/:path*", "destination": "https://184-196-232-232.sslip.io/api/:path*" },
+    { "source": "/storage/:path*", "destination": "https://184-196-232-232.sslip.io/storage/:path*" },
+    { "source": "/sanctum/:path*", "destination": "https://184-196-232-232.sslip.io/sanctum/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
