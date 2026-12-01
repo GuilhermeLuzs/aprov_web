@@ -9,7 +9,13 @@ export function availableCount(offer: CouponOffer): number {
 }
 
 export function deliveredCount(offer: CouponOffer): number {
-  return offer.codes.length - availableCount(offer);
+  return offer.source === 'store' ? offer.deliveredCount : offer.codes.length - availableCount(offer);
+}
+
+export function discountLabel(offer: CouponOffer): string {
+  if (offer.discountValue === undefined) return '';
+  const value = offer.discountValue.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+  return offer.discountType === 'percent' ? `${value}% de desconto` : `R$ ${value} de desconto`;
 }
 
 export type ParsedCodes = { codes: string[]; repeated: string[]; tooLong: string[] };

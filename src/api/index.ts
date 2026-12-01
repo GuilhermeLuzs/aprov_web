@@ -52,10 +52,16 @@ export {
 export {
   apiAddCouponCodes,
   apiCreateCoupon,
+  apiDisconnectStore,
   apiPanelCoupons,
+  apiRegenerateStoreKey,
   apiRemoveCouponCode,
+  apiSaveStoreWebhook,
+  apiStoreIntegration,
+  apiTestStoreIntegration,
   type ApiCoupon,
   type ApiCouponCode,
+  type ApiStoreIntegration,
   type NewCoupon,
 } from './coupons';
 export { apiPanelOverview, type ApiOverview, type ApiRankedItem } from './overview';
