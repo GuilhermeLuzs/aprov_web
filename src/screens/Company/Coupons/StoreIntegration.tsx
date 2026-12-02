@@ -1,5 +1,5 @@
 import { useCallback, useState, type ReactNode, type SubmitEvent } from 'react';
-import { Check, CircleCheck, CircleDashed, Copy, Download, Eye, EyeOff, RefreshCw } from 'lucide-react';
+import { Check, ChevronDown, CircleCheck, CircleDashed, Copy, Download, Ellipsis, Eye, EyeOff, FileCode, RefreshCw, UserCog } from 'lucide-react';
 import { Button, IconButton, LoadingNotice, Modal, TextField } from '../../../components';
 import {
   disconnectStore,
@@ -13,17 +13,13 @@ import { showToast } from '../../../store/toasts';
 import { icon } from '../../../theme';
 import type { StoreIntegration as Integration } from '../../../types';
 import { formatDateTime } from '../../../utils/format';
+import { FlowDiagram, type FlowNodeId } from './FlowDiagram';
+import { StoreGuide } from './StoreGuide';
+import { StoreIntro } from './StoreIntro';
 
 const COPIED_MS = 2000;
 const TEMPLATE_PATH = '/aprov-n8n-cupom-loja.json';
 const TEMPLATE_FILE = 'aprov-gerar-cupom-na-loja.json';
-
-const STEPS = [
-  'Baixe o modelo e importe no seu N8N (Workflows, Import from file).',
-  'No nó "Resgate na APROV", crie uma credencial Header Auth com o nome e a chave mostrados aqui ao lado.',
-  'No nó "Criar cupom na loja", troque o endereço e a chave pelos da sua loja. As notas do modelo têm exemplos para Nuvemshop, Shopify e WooCommerce.',
-  'Ative o fluxo, cole aqui o endereço de produção do webhook, salve e clique em Testar conexão.',
-];
 
 const REQUEST_EXAMPLE = `{
   "event": "coupon.redeemed",
@@ -45,25 +41,45 @@ type Status = { Icon: typeof CircleCheck; text: string; className: string };
 
 function statusOf(store: Integration): Status {
   if (store.ready && store.verifiedAt) {
-    return { Icon: CircleCheck, text: `Conectada · testada em ${formatDateTime(store.verifiedAt)}`, className: 'bg-agree-dim text-agree' };
+    return { Icon: CircleCheck, text: `Conectada, testada em ${formatDateTime(store.verifiedAt)}`, className: 'bg-agree-dim text-agree' };
   }
   if (store.webhookUrl) return { Icon: CircleDashed, text: 'Falta testar a conexão', className: 'bg-value-dim text-ink' };
-  return { Icon: CircleDashed, text: 'Não conectada', className: 'bg-surface-alt text-ink-muted' };
+  return { Icon: CircleDashed, text: 'Não conectada', className: 'border border-border text-ink-muted' };
 }
 
 function masked(key: string): string {
   return `${key.slice(0, 10)}${'•'.repeat(Math.max(0, key.length - 14))}${key.slice(-4)}`;
 }
 
-function Card({ title, description, children }: { title: string; description: string; children: ReactNode }) {
+function TimelineStep({ number, title, last = false, children }: { number: number; title: string; last?: boolean; children: ReactNode }) {
   return (
-    <section className="flex min-w-zero flex-col gap-md rounded-card border border-border bg-surface p-lg">
-      <div className="flex flex-col gap-xs">
-        <h3 className="font-display font-semibold text-subtitle text-ink">{title}</h3>
-        <p className="text-caption text-ink-muted">{description}</p>
+    <li className="flex gap-lg">
+      <div className="flex flex-col items-center">
+        <span className="flex h-avatar-sm w-avatar-sm shrink-0 items-center justify-center rounded-pill bg-ink font-semibold text-caption text-surface">
+          {number}
+        </span>
+        {last ? null : <span className="mt-sm w-px flex-1 bg-border" aria-hidden />}
       </div>
-      {children}
-    </section>
+      <div className={`flex min-w-zero flex-1 flex-col gap-md ${last ? '' : 'pb-xxl'}`}>
+        <h3 className="font-display font-semibold text-subtitle text-ink">{title}</h3>
+        {children}
+      </div>
+    </li>
+  );
+}
+
+function NodeDetail({ does, edit, children }: { does: string; edit: boolean; children?: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-lg">
+      <p className="text-ink">
+        <span className="font-semibold">O que faz: </span>
+        <span className="text-ink-muted">{does}</span>
+      </p>
+      <div className="flex min-w-zero flex-col gap-sm border-t border-border pt-lg">
+        <span className="font-semibold text-ink">O que editar</span>
+        {edit ? children : <p className="text-caption text-ink-muted">Nada. Este bloco já vem pronto no modelo.</p>}
+      </div>
+    </div>
   );
 }
 
@@ -89,6 +105,15 @@ function StoreIntegrationForm({ store }: { store: Integration }) {
   const [webhook, setWebhook] = useState(store.webhookUrl);
   const [webhookError, setWebhookError] = useState<string>();
   const [busy, setBusy] = useState<'save' | 'test' | 'key' | 'disconnect' | null>(null);
+  const [node, setNode] = useState<FlowNodeId>('resgate');
+  const [urlCopied, setUrlCopied] = useState(false);
+  const templateUrl = `${window.location.origin}${TEMPLATE_PATH}`;
+
+  const copyTemplateUrl = async () => {
+    await navigator.clipboard.writeText(templateUrl);
+    setUrlCopied(true);
+    setTimeout(() => setUrlCopied(false), COPIED_MS);
+  };
   const closeConfirm = useCallback(() => setConfirming(null), []);
   const status = statusOf(store);
 
@@ -161,133 +186,217 @@ function StoreIntegrationForm({ store }: { store: Integration }) {
     });
 
   return (
-    <section className="flex flex-col gap-md">
-      <div className="flex flex-wrap items-center justify-between gap-md">
-        <div className="flex flex-col gap-xs">
-          <h2 className="font-display font-semibold text-title text-ink">Minha loja virtual</h2>
-          <p className="text-caption text-ink-muted">
-            Opcional. Conecte uma vez e crie cupons cujo código nasce na sua loja na hora do resgate.
+    <section className="flex flex-col gap-xl">
+      <div className="flex flex-col gap-md md:flex-row md:items-start md:justify-between">
+        <div className="flex min-w-zero flex-col gap-xs md:flex-1">
+          <h2 className="font-display font-bold text-title text-ink">Loja virtual</h2>
+          <p className="text-ink-muted">Conecte uma vez e o código de cada resgate nasce na sua loja.</p>
+          <p className="flex items-start gap-sm text-caption text-ink-muted">
+            <UserCog size={icon.size.sm} strokeWidth={icon.strokeWidth} className="mt-xs shrink-0" aria-hidden />
+            A conexão pede alguém com um pouco de familiaridade com tecnologia, ou disposto a seguir o passo a passo com calma, e é feita uma vez só. Depois, é só criar os cupons aqui no painel, em Novo cupom, escolhendo "Minha loja virtual gera", sem mexer no N8N.
           </p>
         </div>
-        <span className={`inline-flex items-center gap-xs rounded-pill px-md py-xs font-semibold text-caption ${status.className}`}>
+        <span className={`inline-flex w-max shrink-0 items-center gap-xs rounded-pill px-md py-xs font-semibold text-caption ${status.className}`}>
           <status.Icon size={icon.size.sm} strokeWidth={icon.strokeWidth} aria-hidden />
           {status.text}
         </span>
       </div>
 
-      <div className="grid items-start gap-lg xl:grid-cols-2">
-        <div className="flex min-w-zero flex-col gap-lg">
-          <Card
-            title="Como conectar"
-            description="O N8N, um programa gratuito de automação, recebe o resgate, cria o cupom na sua loja e devolve o código para o cliente."
-          >
-            <ol className="flex flex-col gap-sm">
-              {STEPS.map((step, index) => (
-                <li key={step} className="flex gap-md">
-                  <span className="flex h-avatar-sm w-avatar-sm shrink-0 items-center justify-center rounded-pill bg-primary-dim font-semibold text-caption text-primary">
-                    {index + 1}
-                  </span>
-                  <span className="text-ink">{step}</span>
-                </li>
-              ))}
-            </ol>
-            <a
-              href={TEMPLATE_PATH}
-              download={TEMPLATE_FILE}
-              className="inline-flex h-control w-max items-center gap-sm rounded-pill bg-primary px-xl font-semibold text-surface hover:bg-primary-press"
-            >
-              <Download size={icon.size.md} strokeWidth={icon.strokeWidth} aria-hidden />
-              Baixar modelo do N8N
-            </a>
-          </Card>
+      <StoreIntro />
 
-          <Card
-            title="Chave da APROV"
-            description={`Vai no cabeçalho ${store.keyHeader} de cada chamada. O N8N só aceita o resgate se a chave bater. Não compartilhe.`}
-          >
-            <div className="flex flex-col gap-xs">
-              <span className="font-semibold text-caption text-ink">Nome do cabeçalho</span>
-              <code className="w-max rounded-control bg-surface-alt px-md py-xs font-mono text-caption text-ink">{store.keyHeader}</code>
-            </div>
-            <div className="flex items-center gap-xs rounded-control border border-border bg-surface-alt pl-md">
-              <code className="sensitive min-w-zero flex-1 truncate font-mono text-caption text-ink">
-                {revealed ? store.key : masked(store.key)}
-              </code>
-              <IconButton
-                Icon={revealed ? EyeOff : Eye}
-                label={revealed ? 'Esconder a chave' : 'Mostrar a chave'}
-                onClick={() => setRevealed((v) => !v)}
-              />
-              <IconButton Icon={copied ? Check : Copy} label={copied ? 'Chave copiada' : 'Copiar a chave'} onClick={copyKey} />
-            </div>
-            <button
-              type="button"
-              onClick={() => setConfirming('key')}
-              disabled={busy !== null}
-              className="inline-flex w-max items-center gap-sm font-semibold text-caption text-primary hover:text-primary-press disabled:opacity-50"
-            >
-              <RefreshCw size={icon.size.sm} strokeWidth={icon.strokeWidth} aria-hidden />
-              Gerar nova chave
-            </button>
-          </Card>
-
-          <Card
-            title="Endereço do webhook"
-            description="A APROV chama este endereço a cada resgate de um cupom gerado pela loja. Use o endereço de produção do nó Webhook."
-          >
-            <form onSubmit={saveWebhook} noValidate className="flex flex-col gap-md">
-              <TextField
-                label="URL do webhook do N8N"
-                value={webhook}
-                sensitive
-                onChange={setWebhook}
-                placeholder="https://seu-n8n.com/webhook/aprov-cupom"
-                error={webhookError}
-              />
-              <div className="flex flex-wrap gap-sm">
-                <Button
-                  label={busy === 'save' ? 'Salvando...' : 'Salvar endereço'}
-                  type="submit"
-                  variant="outline"
-                  disabled={busy !== null || webhook.trim() === store.webhookUrl}
-                />
-                <Button
-                  label={busy === 'test' ? 'Testando...' : 'Testar conexão'}
-                  onClick={() => void test()}
-                  disabled={busy !== null || !store.webhookUrl || webhook.trim() !== store.webhookUrl}
-                />
-                {store.webhookUrl ? (
-                  <Button
-                    label="Desconectar"
-                    variant="text"
-                    onClick={() => setConfirming('disconnect')}
-                    disabled={busy !== null}
-                  />
-                ) : null}
-              </div>
-            </form>
-          </Card>
-        </div>
-
-        <Card
-          title="O que a APROV envia"
-          description="Um POST para o endereço do webhook a cada resgate. O teste do painel manda o mesmo formato com test: true."
-        >
-          <pre className="overflow-x-auto rounded-control bg-surface-alt p-md font-mono text-micro text-ink">{REQUEST_EXAMPLE}</pre>
-          <div className="flex flex-col gap-xs">
-            <span className="font-semibold text-caption text-ink">O que o N8N responde</span>
-            <pre className="overflow-x-auto rounded-control bg-surface-alt p-md font-mono text-micro text-ink">{RESPONSE_EXAMPLE}</pre>
-          </div>
-          <ul className="flex list-disc flex-col gap-xs pl-lg text-caption text-ink-muted">
-            <li>O código tem de 3 a 60 letras, números, hífen ou sublinhado.</li>
-            <li>A resposta precisa chegar em até 8 segundos.</li>
+      <ol className="flex flex-col">
+        <TimelineStep number={1} title="Importe o modelo no seu N8N">
+          <p className="text-caption text-ink-muted">É igual na nuvem do N8N e num servidor seu.</p>
+          <ol className="flex list-decimal flex-col gap-sm pl-lg text-ink">
+            <li>Abra o seu N8N e entre na sua conta.</li>
             <li>
-              Se o N8N falhar, demorar ou responder outra coisa, o resgate não acontece e o cliente fica com as moedas.
+              Em <span className="font-semibold">Overview</span>, clique em <span className="font-semibold">Create workflow</span>.
+              Um fluxo vazio abre.
             </li>
-            <li>A APROV não envia nome, e-mail nem CPF do cliente.</li>
-          </ul>
-        </Card>
-      </div>
+            <li>
+              No menu{' '}
+              <span className="inline-flex h-avatar-sm w-avatar-sm items-center justify-center rounded-pill bg-surface-alt align-middle">
+                <Ellipsis size={icon.size.sm} strokeWidth={icon.strokeWidth} aria-label="três pontos" />
+              </span>{' '}
+              ao lado do nome do fluxo, no topo, escolha{' '}
+              <span className="font-semibold">Import</span> e depois uma das opções:
+              <div className="mt-sm flex flex-col gap-sm rounded-control bg-surface p-md shadow-card">
+                <div className="flex flex-wrap items-center gap-md">
+                  <span className="font-semibold text-caption">From file</span>
+                  <a
+                    href={TEMPLATE_PATH}
+                    download={TEMPLATE_FILE}
+                    className="inline-flex h-control items-center gap-sm rounded-pill bg-primary px-xl font-semibold text-surface hover:bg-primary-press focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  >
+                    <Download size={icon.size.md} strokeWidth={icon.strokeWidth} aria-hidden />
+                    Baixar modelo do N8N
+                  </a>
+                  <span className="text-caption text-ink-muted">e escolha o arquivo baixado</span>
+                </div>
+                <div className="flex flex-col gap-xs border-t border-border pt-sm">
+                  <span className="font-semibold text-caption">From URL, sem baixar nada: cole este endereço</span>
+                  <div className="flex items-center gap-xs rounded-control bg-surface-alt pl-md">
+                    <code className="min-w-zero flex-1 truncate font-mono text-caption text-ink">{templateUrl}</code>
+                    <IconButton
+                      Icon={urlCopied ? Check : Copy}
+                      label={urlCopied ? 'Endereço copiado' : 'Copiar o endereço do modelo'}
+                      onClick={() => void copyTemplateUrl()}
+                    />
+                  </div>
+                </div>
+              </div>
+            </li>
+            <li>
+              O fluxo aparece com 4 blocos e 2 notas de ajuda. Salve com <span className="font-semibold">Ctrl + S</span>.
+            </li>
+          </ol>
+        </TimelineStep>
+
+        <TimelineStep number={2} title="Configure o fluxo">
+          <p className="text-caption text-ink-muted">Clique em cada bloco. Só os marcados com "Editar" precisam de você.</p>
+          <FlowDiagram selected={node} onSelect={setNode} />
+          <div className="flex flex-col gap-md rounded-card bg-surface p-lg shadow-card">
+            {node === 'resgate' ? (
+              <NodeDetail does="Recebe o pedido da APROV a cada resgate e só aceita se a chave bater." edit>
+                <ol className="flex list-decimal flex-col gap-xs pl-lg text-caption text-ink">
+                  <li>Abra o bloco com dois cliques. Authentication já vem como Header Auth.</li>
+                  <li>Em Credential for Header Auth, escolha Create new credential.</li>
+                  <li>
+                    Em Name, coloque <code className="font-mono">{store.keyHeader}</code>; em Value, cole a chave abaixo. Salve a
+                    credencial.
+                  </li>
+                </ol>
+                <div className="flex flex-col gap-xs">
+                  <div className="flex items-center gap-xs rounded-control bg-surface-alt pl-md">
+                    <code className="sensitive min-w-zero flex-1 truncate font-mono text-caption text-ink">
+                      {revealed ? store.key : masked(store.key)}
+                    </code>
+                    <IconButton
+                      Icon={revealed ? EyeOff : Eye}
+                      label={revealed ? 'Esconder a chave' : 'Mostrar a chave'}
+                      onClick={() => setRevealed((v) => !v)}
+                    />
+                    <IconButton Icon={copied ? Check : Copy} label={copied ? 'Chave copiada' : 'Copiar a chave'} onClick={copyKey} />
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-sm">
+                    <span className="text-caption text-ink-muted">Chave da APROV. Não compartilhe.</span>
+                    <button
+                      type="button"
+                      onClick={() => setConfirming('key')}
+                      disabled={busy !== null}
+                      className="inline-flex items-center gap-xs font-semibold text-caption text-primary hover:text-primary-press disabled:opacity-50"
+                    >
+                      <RefreshCw size={icon.size.sm} strokeWidth={icon.strokeWidth} aria-hidden />
+                      Gerar nova chave
+                    </button>
+                  </div>
+                </div>
+              </NodeDetail>
+            ) : null}
+            {node === 'gerar' ? (
+              <NodeDetail
+                does="Cria um código novo e único, só com letras e números, que toda loja aceita. Exemplo: APROV7KQ2M9AB."
+                edit={false}
+              />
+            ) : null}
+            {node === 'loja' ? (
+              <NodeDetail does="Cadastra o código como cupom na sua loja, com o desconto, a validade e uso único." edit>
+                <StoreGuide />
+              </NodeDetail>
+            ) : null}
+            {node === 'responder' ? (
+              <NodeDetail
+                does="Devolve o código para a APROV, que mostra ao cliente no app. Se algum bloco antes falhar, o cliente fica com as moedas."
+                edit={false}
+              />
+            ) : null}
+          </div>
+        </TimelineStep>
+
+        <TimelineStep number={3} title="Conecte e teste" last>
+          <ol className="flex list-decimal flex-col gap-sm pl-lg text-ink">
+            <li>
+              No N8N, clique em <span className="font-semibold">Publish</span>, no canto de cima. Sem publicar, o fluxo não recebe
+              os resgates.
+            </li>
+            <li>
+              Abra o bloco "Resgate na APROV", em <span className="font-semibold">Webhook URLs</span> escolha a aba{' '}
+              <span className="font-semibold">Production URL</span> e copie o endereço (não use o Test URL).
+            </li>
+            <li>Cole aqui embaixo, salve e clique em Testar conexão. O teste cria um cupom de 1% na sua loja, que pode ser apagado depois.</li>
+          </ol>
+          <form onSubmit={saveWebhook} noValidate className="flex flex-col gap-md">
+            <TextField
+              label="URL do webhook do N8N"
+              value={webhook}
+              sensitive
+              onChange={setWebhook}
+              placeholder="https://seu-n8n.com/webhook/aprov-cupom"
+              error={webhookError}
+            />
+            <div className="flex flex-wrap gap-sm">
+              <Button
+                label={busy === 'test' ? 'Testando...' : 'Testar conexão'}
+                onClick={() => void test()}
+                disabled={busy !== null || !store.webhookUrl || webhook.trim() !== store.webhookUrl}
+              />
+              <Button
+                label={busy === 'save' ? 'Salvando...' : 'Salvar endereço'}
+                type="submit"
+                variant="outline"
+                disabled={busy !== null || webhook.trim() === store.webhookUrl}
+              />
+              {store.webhookUrl ? (
+                <Button label="Desconectar" variant="text" onClick={() => setConfirming('disconnect')} disabled={busy !== null} />
+              ) : null}
+            </div>
+          </form>
+        </TimelineStep>
+      </ol>
+
+      <details className="group rounded-card bg-surface shadow-card">
+        <summary className="flex cursor-pointer list-none items-center gap-md p-lg">
+          <span className="flex h-avatar-md w-avatar-md shrink-0 items-center justify-center rounded-pill bg-surface-alt text-ink">
+            <FileCode size={icon.size.md} strokeWidth={icon.strokeWidth} aria-hidden />
+          </span>
+          <span className="flex min-w-zero flex-1 flex-col">
+            <span className="font-display font-semibold text-subtitle text-ink">Detalhes técnicos</span>
+            <span className="text-caption text-ink-muted">
+              Para quem mexe no fluxo: o que a APROV envia a cada resgate, o que espera de volta e as regras.
+            </span>
+          </span>
+          <span className="inline-flex shrink-0 items-center gap-xs font-semibold text-caption text-primary">
+            <span className="group-open:hidden">Ver</span>
+            <span className="hidden group-open:inline">Fechar</span>
+            <ChevronDown
+              size={icon.size.md}
+              strokeWidth={icon.strokeWidth}
+              className="transition-transform group-open:rotate-180"
+              aria-hidden
+            />
+          </span>
+        </summary>
+        <div className="grid gap-lg border-t border-border p-lg lg:grid-cols-2">
+          <div className="flex min-w-zero flex-col gap-xs">
+            <span className="font-semibold text-caption text-ink">O que a APROV envia (POST, a cada resgate)</span>
+            <pre className="overflow-x-auto rounded-control bg-surface-alt p-md font-mono text-micro text-ink">{REQUEST_EXAMPLE}</pre>
+          </div>
+          <div className="flex min-w-zero flex-col gap-md">
+            <div className="flex flex-col gap-xs">
+              <span className="font-semibold text-caption text-ink">O que o N8N responde</span>
+              <pre className="overflow-x-auto rounded-control bg-surface-alt p-md font-mono text-micro text-ink">{RESPONSE_EXAMPLE}</pre>
+            </div>
+            <ul className="flex list-disc flex-col gap-xs pl-lg text-caption text-ink-muted">
+              <li>A chave vai no cabeçalho {store.keyHeader}.</li>
+              <li>O código tem de 3 a 60 letras, números, hífen ou sublinhado.</li>
+              <li>A resposta precisa chegar em até 8 segundos.</li>
+              <li>Se o N8N falhar, demorar ou responder outra coisa, o resgate não acontece e o cliente fica com as moedas.</li>
+              <li>O teste do painel manda o mesmo formato, com test: true.</li>
+              <li>A APROV não envia nome, e-mail nem CPF do cliente.</li>
+            </ul>
+          </div>
+        </div>
+      </details>
 
       <Modal
         open={confirming !== null}

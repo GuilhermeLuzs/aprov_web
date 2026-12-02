@@ -8,6 +8,7 @@ import {
   apiRegenerateStoreKey,
   apiRemoveCouponCode,
   apiSaveStoreWebhook,
+  apiSetCouponActive,
   apiStoreIntegration,
   apiTestStoreIntegration,
   type ApiCoupon,
@@ -23,6 +24,7 @@ const STORE_KEY = ['store-integration'] as const;
 function offerFromApi(coupon: ApiCoupon): CouponOffer {
   return {
     id: String(coupon.id),
+    active: coupon.active,
     source: coupon.source,
     title: coupon.title,
     discountType: coupon.discountType ?? undefined,
@@ -61,6 +63,11 @@ function keepStore(api: ApiStoreIntegration): StoreIntegration {
 
 export async function addCouponOffer(coupon: NewCoupon): Promise<void> {
   await apiCreateCoupon(coupon);
+  await refresh();
+}
+
+export async function setCouponActive(offer: CouponOffer, active: boolean): Promise<void> {
+  await apiSetCouponActive(Number(offer.id), active);
   await refresh();
 }
 

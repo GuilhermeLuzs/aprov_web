@@ -57,6 +57,7 @@ export {
   apiRegenerateStoreKey,
   apiRemoveCouponCode,
   apiSaveStoreWebhook,
+  apiSetCouponActive,
   apiStoreIntegration,
   apiTestStoreIntegration,
   type ApiCoupon,

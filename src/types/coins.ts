@@ -133,6 +133,7 @@ export type CouponCode = { id?: number; code: string; deliveredAt?: string };
 
 export type CouponOffer = {
   id: string;
+  active: boolean;
   source: CouponSource;
   title: string;
   discountType?: DiscountType;
