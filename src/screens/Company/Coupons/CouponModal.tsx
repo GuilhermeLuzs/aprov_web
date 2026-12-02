@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { ListPlus, ShoppingCart } from 'lucide-react';
+import { Info, ListPlus, ShoppingCart } from 'lucide-react';
 import { AmountUnitField, Button, ChoiceGroup, Modal, TextAreaField, TextField } from '../../../components';
+import { icon } from '../../../theme';
 import { addCouponCodes, addCouponOffer, failureMessage } from '../../../store/coupons';
 import { todayInPanel } from '../../../utils/overview';
 import type { CouponOffer, CouponSource, DiscountType } from '../../../types';
@@ -21,7 +22,7 @@ const SOURCE_OPTIONS = [
   {
     value: 'store',
     label: 'Minha loja virtual gera',
-    description: 'A cada resgate, o N8N cria um cupom novo na sua loja e o código vai para o cliente. Nunca acaba.',
+    description: 'A cada resgate, o N8N cria um cupom novo na sua loja. Nunca acaba. O desconto vale para o pedido todo.',
     Icon: ShoppingCart,
   },
 ];
@@ -173,8 +174,13 @@ export function CouponModal({ coinName, offer, takenCodes, storeReady, onClose }
             placeholder="Ex.: 10"
             error={errors.discount}
           />
-          <p className="text-caption text-ink-muted">
-            É esse valor que o N8N usa para criar o cupom na sua loja. O título acima é o que o cliente vê no app.
+          <p className="flex items-start gap-sm rounded-control bg-surface-alt px-md py-sm text-caption text-ink">
+            <Info size={icon.size.sm} strokeWidth={icon.strokeWidth} className="mt-xs shrink-0 text-ink-muted" aria-hidden />
+            <span>
+              <span className="font-semibold">O desconto vale para o pedido todo na loja.</span> Escreva o título de acordo, como
+              "15% na loja online". Para desconto num produto ou categoria específica, use a lista de códigos e restrinja os
+              códigos na própria loja.
+            </span>
           </p>
         </>
       ) : (

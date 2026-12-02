@@ -8,6 +8,7 @@ export type ApiDiscountType = 'percent' | 'fixed';
 
 export type ApiCoupon = {
   id: number;
+  active: boolean;
   source: ApiCouponSource;
   title: string;
   description: string | null;
@@ -40,6 +41,10 @@ export async function apiPanelCoupons(): Promise<ApiCoupon[]> {
 
 export async function apiCreateCoupon(coupon: NewCoupon): Promise<ApiCoupon> {
   return apiRequest<ApiCoupon>('panel/coupons', { method: 'POST', body: coupon });
+}
+
+export async function apiSetCouponActive(id: number, active: boolean): Promise<ApiCoupon> {
+  return apiRequest<ApiCoupon>(`panel/coupons/${id}/status`, { method: 'PATCH', body: { active } });
 }
 
 export async function apiAddCouponCodes(id: number, codes: string[]): Promise<ApiCoupon> {

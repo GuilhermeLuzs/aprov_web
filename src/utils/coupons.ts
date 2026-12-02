@@ -15,7 +15,7 @@ export function deliveredCount(offer: CouponOffer): number {
 export function discountLabel(offer: CouponOffer): string {
   if (offer.discountValue === undefined) return '';
   const value = offer.discountValue.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
-  return offer.discountType === 'percent' ? `${value}% de desconto` : `R$ ${value} de desconto`;
+  return offer.discountType === 'percent' ? `${value}% no pedido todo` : `R$ ${value} no pedido todo`;
 }
 
 export type ParsedCodes = { codes: string[]; repeated: string[]; tooLong: string[] };

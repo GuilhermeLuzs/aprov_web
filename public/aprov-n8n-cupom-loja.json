@@ -18,9 +18,9 @@
     },
     {
       "parameters": {
-        "content": "## Exemplos para o passo \"Criar cupom na loja\"\n\nO corpo do pedido já vai no formato da Nuvemshop: `code`, `type` (percentage ou absolute), `value` (texto com duas casas, como \"10.00\"), `end_date` e `max_uses` (1, uso único). Em outra loja, ajuste os nomes dos campos ao que ela pede.\n\n**Nuvemshop**\n- URL: `https://api.nuvemshop.com.br/2025-03/SEU_STORE_ID/coupons`\n- Cabeçalho: `Authorization: Bearer SEU_ACCESS_TOKEN` (o `User-Agent` já vai no nó)\n- O `SEU_STORE_ID` é o `user_id` que volta junto com o token do app\n\n**WooCommerce**\n- URL: `https://sualoja.com/wp-json/wc/v3/coupons`\n- Autenticação: Basic Auth com a consumer key e a consumer secret\n- Campos: `code`, `discount_type` (percent ou fixed_cart), `amount`, `date_expires`, `usage_limit`\n\n**Shopify**\n- Crie um desconto pela Admin API (GraphQL `discountCodeBasicCreate`) com o código gerado no passo 2.\n\nA APROV não envia nome, e-mail nem CPF do cliente.",
-        "height": 620,
-        "width": 460,
+        "content": "## Passo \"Criar cupom na loja\" por plataforma\n\nO guia completo, com o corpo pronto para copiar, está no painel da APROV em Cupons > Minha loja virtual > Guia da sua loja.\n\n**Nuvemshop** (formato que este modelo já traz)\n- POST `https://api.nuvemshop.com.br/2025-03/ID_DA_LOJA/coupons`\n- `Authorization: Bearer SEU_ACCESS_TOKEN` (token do app, com a permissão write_coupons)\n- Campos: `code`, `type` (percentage ou absolute), `value` (\"10.00\"), `end_date`, `max_uses`\n- Doc: https://tiendanube.github.io/api-documentation/resources/coupon\n\n**Shopify** (GraphQL)\n- Antes, um nó \"Pegar token da Shopify\": POST `https://SUA-LOJA.myshopify.com/admin/oauth/access_token` com grant_type=client_credentials, client_id e client_secret (o token vale 24 h)\n- POST `https://SUA-LOJA.myshopify.com/admin/api/2026-10/graphql.json` com `X-Shopify-Access-Token`\n- Mutation `discountCodeBasicCreate`, com `context: { all: ALL }` e a porcentagem de 0 a 1\n- Depois, um nó Code que falha se `userErrors` vier preenchido (a Shopify responde 200 mesmo recusando)\n- Doc: https://shopify.dev/docs/api/admin-graphql/latest/mutations/discountCodeBasicCreate\n\n**WooCommerce** (site próprio)\n- POST `https://SEU-SITE.com.br/wp-json/wc/v3/coupons`, com HTTPS\n- Basic Auth: Consumer key e Consumer secret (WooCommerce > Configurações > Avançado > REST API)\n- Campos: `code`, `discount_type` (percent ou fixed_cart), `amount`, `date_expires`, `usage_limit`\n- Links permanentes diferentes de \"Simples\"\n- Doc: https://woocommerce.github.io/woocommerce-rest-api-docs/#coupons\n\nA APROV não envia nome, e-mail nem CPF do cliente.",
+        "height": 760,
+        "width": 520,
         "color": 5
       },
       "id": "nota-lojas",
@@ -66,7 +66,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://api.nuvemshop.com.br/2025-03/SEU_STORE_ID/coupons",
+        "url": "https://api.nuvemshop.com.br/2025-03/ID_DA_LOJA/coupons",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
