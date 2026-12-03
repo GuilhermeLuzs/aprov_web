@@ -41,6 +41,7 @@ import { plural } from '../../../utils/format';
 import { useDebouncedValue } from '../../../utils/useDebouncedValue';
 import { CatalogList } from './CatalogList';
 import { ItemMetricsModal } from './ItemMetricsModal';
+import { ItemQrCodeModal } from './ItemQrCodeModal';
 
 const PAGE_SIZES = [5, 10, 25, 50] as const;
 const SEARCH_DELAY_MS = 300;
@@ -67,6 +68,7 @@ export default function CatalogScreen() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState<number>(PAGE_SIZES[0]);
   const [metricsItem, setMetricsItem] = useState<CatalogItem | null>(null);
+  const [qrCodeItem, setQrCodeItem] = useState<CatalogItem | null>(null);
   const [deactivating, setDeactivating] = useState<CatalogItem | null>(null);
   const navigate = useNavigate();
 
@@ -207,6 +209,7 @@ export default function CatalogScreen() {
                 sort={sort}
                 onSort={changeSort}
                 onShowMetrics={setMetricsItem}
+                onShowQrCode={setQrCodeItem}
                 onToggleStatus={toggleStatus}
                 onEdit={(item) => navigate(`/empresa/catalogo/${item.id}/editar`)}
               />
@@ -243,6 +246,8 @@ export default function CatalogScreen() {
       {content()}
 
       <ItemMetricsModal item={metricsItem} onClose={closeMetrics} />
+
+      <ItemQrCodeModal item={qrCodeItem} onClose={() => setQrCodeItem(null)} />
 
       <Modal
         open={deactivating !== null}

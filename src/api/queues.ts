@@ -18,6 +18,15 @@ export type ApiQueues = {
   targets: Record<string, ApiTargetInfo>;
   admins: Record<string, string>;
   accessEvents: (AccessEvent & { accountName: string })[];
+  flaggedAccounts: ApiFlaggedAccount[];
+};
+
+export type ApiFlaggedAccount = {
+  id: string;
+  name: string;
+  username: string;
+  strikes: number;
+  lastStrikeAt: string | null;
 };
 
 export async function apiMasterQueues(): Promise<ApiQueues> {

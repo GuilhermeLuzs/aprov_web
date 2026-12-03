@@ -122,6 +122,26 @@ export async function apiSetItemStatus(id: number, active: boolean): Promise<{ i
   return apiRequest<{ id: number; active: boolean }>(`panel/items/${id}/status`, { method: 'PATCH', body: { active } });
 }
 
+export type ApiItemQrCode = {
+  itemId: number;
+  title: string;
+  link: string;
+  requiresQr: boolean;
+  verifiedReviews: number;
+};
+
+export async function apiItemQrCode(id: number): Promise<ApiItemQrCode> {
+  return apiRequest<ApiItemQrCode>(`panel/items/${id}/qr-code`);
+}
+
+export async function apiSetItemRequiresQr(id: number, requiresQr: boolean): Promise<ApiItemQrCode> {
+  return apiRequest<ApiItemQrCode>(`panel/items/${id}/qr-code`, { method: 'PATCH', body: { requiresQr } });
+}
+
+export async function apiRegenerateItemQrCode(id: number): Promise<ApiItemQrCode> {
+  return apiRequest<ApiItemQrCode>(`panel/items/${id}/qr-code/regenerate`, { method: 'POST' });
+}
+
 export async function apiItemMetrics(id: number, from: string, to: string): Promise<ApiItemMetrics> {
   return apiRequest<ApiItemMetrics>(`panel/items/${id}/metrics?${new URLSearchParams({ from, to }).toString()}`);
 }

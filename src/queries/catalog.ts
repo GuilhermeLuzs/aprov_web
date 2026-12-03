@@ -5,6 +5,10 @@ import {
   apiPanelItem,
   apiPanelItems,
   apiSetItemStatus,
+  apiItemQrCode,
+  apiRegenerateItemQrCode,
+  apiSetItemRequiresQr,
+  type ApiItemQrCode,
   apiUpdateItem,
   type CatalogQuery,
   type ItemPayload,
@@ -44,6 +48,19 @@ export function useSaveItem(id: number | null) {
     mutationFn: (payload: ItemPayload) => (id === null ? apiCreateItem(payload) : apiUpdateItem(id, payload)),
     onSuccess: () => client.invalidateQueries({ queryKey: CATALOG_KEY }),
   });
+}
+
+export function useItemQrCode(id: number) {
+  return useQuery({ queryKey: [...CATALOG_KEY, 'qr-code', id], queryFn: () => apiItemQrCode(id) });
+}
+
+export function useItemQrCodeChange(id: number) {
+  const client = useQueryClient();
+  const store = (data: ApiItemQrCode) => client.setQueryData([...CATALOG_KEY, 'qr-code', id], data);
+  return {
+    requireQr: useMutation({ mutationFn: (requiresQr: boolean) => apiSetItemRequiresQr(id, requiresQr), onSuccess: store }),
+    regenerate: useMutation({ mutationFn: () => apiRegenerateItemQrCode(id), onSuccess: store }),
+  };
 }
 
 export function useItemStatus() {

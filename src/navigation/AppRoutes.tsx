@@ -7,6 +7,7 @@ import {
   LandingScreen,
   LoginScreen,
   PasswordRecoveryScreen,
+  QrCodeLandingScreen,
 } from '../screens';
 import { RequireRole } from './RequireRole';
 
@@ -30,6 +31,7 @@ export function AppRoutes() {
       <Routes>
         <Route element={<PublicLayout />}>
           <Route index element={<LandingScreen />} />
+          <Route path="q/:token" element={<QrCodeLandingScreen />} />
         </Route>
 
         <Route element={<PublicLayout audience="empresas" />}>
