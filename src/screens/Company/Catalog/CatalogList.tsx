@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, ArrowUpDown, ChartLine, Pencil } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, ChartLine, Pencil, QrCode } from 'lucide-react';
 import { IconButton, RatingValue, Switch } from '../../../components';
 import { icon } from '../../../theme';
 import { CATEGORY_LABEL, PRODUCT_KIND_LABEL, PRODUCT_STATUS_LABEL, type CatalogItem } from '../../../types';
@@ -10,6 +10,7 @@ type Props = {
   sort: CatalogSort;
   onSort: (key: SortKey) => void;
   onShowMetrics: (row: CatalogItem) => void;
+  onShowQrCode: (row: CatalogItem) => void;
   onToggleStatus: (row: CatalogItem) => void;
   onEdit: (row: CatalogItem) => void;
 };
@@ -18,10 +19,11 @@ function categoriesOf(row: CatalogItem): string {
   return row.categories.map((category) => CATEGORY_LABEL[category]).join(', ');
 }
 
-function Actions({ row, onShowMetrics, onEdit }: { row: CatalogItem } & Pick<Props, 'onShowMetrics' | 'onEdit'>) {
+function Actions({ row, onShowMetrics, onShowQrCode, onEdit }: { row: CatalogItem } & Pick<Props, 'onShowMetrics' | 'onShowQrCode' | 'onEdit'>) {
   return (
     <div className="flex items-center justify-end gap-xs">
       <IconButton Icon={ChartLine} label={`Ver as notas de ${row.title}`} onClick={() => onShowMetrics(row)} />
+      <IconButton Icon={QrCode} label={`QR code de ${row.title}`} onClick={() => onShowQrCode(row)} />
       <IconButton Icon={Pencil} label={`Editar ${row.title}`} onClick={() => onEdit(row)} />
     </div>
   );
@@ -62,7 +64,7 @@ function SortHeader({ label, sortKey, sort, onSort, fill = false }: { label: str
   );
 }
 
-export function CatalogList({ rows, sort, onSort, onShowMetrics, onToggleStatus, onEdit }: Props) {
+export function CatalogList({ rows, sort, onSort, onShowMetrics, onShowQrCode, onToggleStatus, onEdit }: Props) {
   return (
     <>
       <table className="hidden w-full lg:table">
@@ -110,7 +112,7 @@ export function CatalogList({ rows, sort, onSort, onShowMetrics, onToggleStatus,
                 <StatusSwitch row={row} onToggleStatus={onToggleStatus} />
               </td>
               <td className="px-md py-sm">
-                <Actions row={row} onShowMetrics={onShowMetrics} onEdit={onEdit} />
+                <Actions row={row} onShowMetrics={onShowMetrics} onShowQrCode={onShowQrCode} onEdit={onEdit} />
               </td>
             </tr>
           ))}
@@ -141,7 +143,7 @@ export function CatalogList({ rows, sort, onSort, onShowMetrics, onToggleStatus,
                 </div>
               </div>
             </div>
-            <Actions row={row} onShowMetrics={onShowMetrics} onEdit={onEdit} />
+            <Actions row={row} onShowMetrics={onShowMetrics} onShowQrCode={onShowQrCode} onEdit={onEdit} />
           </li>
         ))}
       </ul>
