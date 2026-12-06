@@ -33,7 +33,7 @@ const QUESTIONS = [
   {
     question: 'Meus dados estão seguros?',
     answer:
-      'Suas avaliações são públicas, mas seus dados pessoais ficam só com a APROV e não aparecem para as empresas. Tudo segue a LGPD, e você pode pedir a exclusão dos seus dados quando quiser.',
+      'Suas avaliações são públicas e aparecem com o seu nome de perfil. Seus dados sensíveis ficam só com a APROV: as empresas não veem. Você pode tirar o seu nome de uma avaliação quando quiser ou desativar a conta em Configurações, e aí o seu perfil some do app.',
   },
 ];
 

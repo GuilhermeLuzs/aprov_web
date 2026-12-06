@@ -39,7 +39,7 @@ export function MauricioSection() {
         </div>
         <PhoneMockup
           src={mauricioChat}
-          alt="Conversa com o Maurício no app, respondendo o que escrever e como ganhar mais moedas"
+          alt="Conversa com o Maurício no app, explicando o que escrever na avaliação, passo a passo"
         />
       </Container>
     </section>
