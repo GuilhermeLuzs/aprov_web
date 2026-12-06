@@ -15,7 +15,6 @@ function factsOf(review: Review): ReviewFacts {
     tags: review.positiveTagIds.length + review.negativeTagIds.length,
     video: s % 3 === 0 ? 1 : 0,
     photos,
-    photoInUse: photos > 0 && s % 2 === 0 ? 1 : 0,
     longComment: review.comment.length,
     consistentComment: review.comment.length > 40 && s % 5 !== 0 ? 1 : 0,
   };
