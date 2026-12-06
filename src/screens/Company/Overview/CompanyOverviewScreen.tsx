@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import {
   BarList,
+  Button,
   CategoryCounts,
   EmptyNotice,
   LoadingNotice,
@@ -55,6 +56,19 @@ export default function CompanyOverviewScreen() {
     return (
       <div className="px-lg py-xl lg:px-xxl">
         <LoadingNotice text="Carregando a visão geral..." />
+      </div>
+    );
+  }
+
+  if (overview.isError && !overview.data) {
+    return (
+      <div className="px-lg py-xl lg:px-xxl">
+        <EmptyNotice
+          mood="confused"
+          title="Não deu para carregar a visão geral"
+          text="Confira a internet e tente de novo."
+          action={<Button label="Tentar de novo" variant="outline" onClick={() => void overview.refetch()} />}
+        />
       </div>
     );
   }
