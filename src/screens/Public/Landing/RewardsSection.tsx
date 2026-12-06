@@ -8,7 +8,7 @@ export function RewardsSection() {
       <Container className="grid items-center gap-xxxl lg:grid-cols-2">
         <PhoneMockup
           src={carteira}
-          alt="Carteira do app da APROV, com os pontos APROV e as moedas de cada empresa parceira"
+          alt="Carteira do app da APROV, com os pontos APROV e as moedas e pontos de cada avaliação a liberar"
         />
         <div className="flex flex-col gap-lg">
           <SectionHeading

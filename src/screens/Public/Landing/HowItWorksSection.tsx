@@ -22,8 +22,8 @@ const STEPS = [
   {
     screen: publicada,
     screenAlt: 'Tela de avaliação publicada no app, com as moedas, os pontos APROV e o XP ganhos',
-    title: 'Publique e ganhe na hora',
-    text: 'A avaliação entra no ar assim que você publica, e as recompensas caem na mesma hora.',
+    title: 'Publique e ganhe',
+    text: 'A avaliação entra no ar assim que você publica, e o XP cai na hora. As moedas e os pontos APROV chegam à carteira em 3 dias, ou em 1 se você avaliou pelo QR code do item.',
   },
 ];
 
