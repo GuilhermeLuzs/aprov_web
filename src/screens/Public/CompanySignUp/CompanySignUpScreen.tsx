@@ -1,12 +1,10 @@
 import { useState, type SubmitEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { Check } from 'lucide-react';
-import { Button, FormCard, SelectField, Stepper, TextField } from '../../../components';
+import { Button, FormCard, PasswordRulesList, SelectField, Stepper, TextField } from '../../../components';
 import { lookupZipCode } from '../../../api';
 import { registerCompany } from '../../../store/session';
-import { icon } from '../../../theme';
 import { CATEGORY_LABEL, COMPANY_SIZE_LABEL, MODALITY_LABEL, type Category, type CompanySize, type Modality } from '../../../types';
-import { formatCep, formatCnpj, formatCpf, formatPhone, isValidCep, onlyDigits, passwordRules } from '../../../utils/validation';
+import { formatCep, formatCnpj, formatCpf, formatPhone, isValidCep, onlyDigits } from '../../../utils/validation';
 import {
   CNPJ_TAKEN,
   STEP_LABELS,
@@ -26,12 +24,6 @@ function optionsOf<T extends string>(labels: Record<T, string>) {
 const CATEGORY_OPTIONS = optionsOf<Category>(CATEGORY_LABEL);
 const MODALITY_OPTIONS = optionsOf<Modality>(MODALITY_LABEL);
 const SIZE_OPTIONS = optionsOf<CompanySize>(COMPANY_SIZE_LABEL);
-
-const PASSWORD_RULES: { key: keyof ReturnType<typeof passwordRules>; label: string }[] = [
-  { key: 'length', label: '8 ou mais caracteres' },
-  { key: 'letter', label: 'Pelo menos uma letra' },
-  { key: 'number', label: 'Pelo menos um número' },
-];
 
 export default function CompanySignUpScreen() {
   const navigate = useNavigate();
@@ -95,8 +87,6 @@ export default function CompanySignUpScreen() {
     }
     navigate('/login', { state: { registeredEmail: payload.responsibleEmail } });
   };
-
-  const rules = passwordRules(form.password);
 
   return (
     <FormCard
@@ -306,17 +296,7 @@ export default function CompanySignUpScreen() {
               onChange={(value) => update({ passwordConfirmation: value })}
               error={errors.passwordConfirmation}
             />
-            <ul className="flex flex-col gap-xs lg:col-span-2" aria-label="Regras da senha">
-              {PASSWORD_RULES.map((rule) => (
-                <li
-                  key={rule.key}
-                  className={`flex items-center gap-sm text-caption ${rules[rule.key] ? 'text-agree' : 'text-ink-muted'}`}
-                >
-                  <Check size={icon.size.sm} strokeWidth={icon.strokeWidth} aria-hidden />
-                  {rule.label}
-                </li>
-              ))}
-            </ul>
+            <PasswordRulesList password={form.password} className="lg:col-span-2" />
           </div>
         ) : null}
 

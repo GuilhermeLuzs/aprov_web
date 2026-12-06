@@ -84,3 +84,4 @@ export {
   type ApiMasterCustomer,
 } from './accounts';
 export { apiMasterOverview, type ApiMasterOverview } from './masterOverview';
+export { apiForgotPassword, apiResetPassword, type ResetAudience } from './password';

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { ChartCard, LoadingNotice, PeriodFilter, StatTile } from '../../../components';
+import { Button, ChartCard, EmptyNotice, LoadingNotice, PeriodFilter, StatTile } from '../../../components';
 import { apiMasterOverview } from '../../../api';
 import { RatingTrendChart } from '../../../components/RatingTrendChart';
 import { formatInt, formatPercent, plural } from '../../../utils/format';
@@ -31,7 +31,16 @@ export default function MasterOverviewScreen() {
   if (!data) {
     return (
       <div className="px-lg py-xl lg:px-xxl">
-        <LoadingNotice text="Carregando a visão geral..." />
+        {overview.isError ? (
+          <EmptyNotice
+            mood="confused"
+            title="Não deu para carregar a visão geral"
+            text="Confira a internet e tente de novo."
+            action={<Button label="Tentar de novo" variant="outline" onClick={() => void overview.refetch()} />}
+          />
+        ) : (
+          <LoadingNotice text="Carregando a visão geral..." />
+        )}
       </div>
     );
   }
