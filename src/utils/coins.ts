@@ -95,7 +95,6 @@ export const TOPIC_FROM_API: Record<ApiRewardTopic, RewardTopic> = {
   min_tags: 'tags',
   sent_video: 'video',
   min_valid_photos: 'photos',
-  photo_in_use: 'photoInUse',
   min_comment_length: 'longComment',
   coherent_comment: 'consistentComment',
 };

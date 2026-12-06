@@ -7,8 +7,7 @@ export type ApiRewardTopic =
   | 'sent_video'
   | 'min_valid_photos'
   | 'min_comment_length'
-  | 'coherent_comment'
-  | 'photo_in_use';
+  | 'coherent_comment';
 
 export type ApiRewardRule = { coins: number; threshold: number | null };
 

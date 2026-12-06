@@ -5,7 +5,6 @@ const productRewards: RewardTable = {
   tags: { coins: 5, threshold: 3 },
   video: { coins: 10 },
   photos: { coins: 5, threshold: 2 },
-  photoInUse: { coins: 5 },
   longComment: { coins: 5, threshold: 100 },
   consistentComment: { coins: 5 },
 };

@@ -41,10 +41,10 @@ export const COIN_ICONS: CoinIcon[] = [
   'flame',
 ];
 
-export type RewardTopic = 'review' | 'tags' | 'video' | 'photos' | 'photoInUse' | 'longComment' | 'consistentComment';
+export type RewardTopic = 'review' | 'tags' | 'video' | 'photos' | 'longComment' | 'consistentComment';
 
 export const REWARD_TOPICS_BY_KIND: Record<ProductKind, RewardTopic[]> = {
-  product: ['review', 'tags', 'video', 'photos', 'photoInUse', 'longComment', 'consistentComment'],
+  product: ['review', 'tags', 'video', 'photos', 'longComment', 'consistentComment'],
   service: ['review', 'tags', 'photos', 'longComment', 'consistentComment'],
 };
 
@@ -52,16 +52,13 @@ export const REWARD_TOPIC_LABEL: Record<RewardTopic, string> = {
   review: 'Fez a avaliação',
   tags: 'Marcou palavras-chave',
   video: 'Mandou vídeo',
-  photos: 'Mandou fotos válidas',
-  photoInUse: 'Foto com a pessoa usando o produto',
+  photos: 'Mandou fotos',
   longComment: 'Comentário longo',
   consistentComment: 'Comentário condizente',
 };
 
 export const REWARD_TOPIC_HINT: Partial<Record<RewardTopic, string>> = {
   review: 'Só os campos obrigatórios.',
-  photos: 'Depende da verificação automática das fotos.',
-  photoInUse: 'Depende da verificação automática das fotos.',
   consistentComment: 'Fala das palavras-chave marcadas. Analisado por IA.',
 };
 
